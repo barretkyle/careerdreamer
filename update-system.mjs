@@ -69,6 +69,8 @@ const SYSTEM_PATHS = [
   'CITATION.cff',
   '.github/',
   'package.json',
+  'config/visa.example.yml',
+  'config/employer-aliases.yml',
 ];
 
 // User layer paths — NEVER touch these (safety check)
@@ -83,6 +85,8 @@ const USER_PATHS = [
   'reports/',
   'output/',
   'jds/',
+  'config/visa.yml',
+  'data/visa/',
 ];
 
 function localVersion() {

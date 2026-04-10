@@ -15,6 +15,12 @@ batch/tracker-additions/*.tsv
 jds/*
 !jds/.gitkeep
 
+# Visa data (downloaded CSVs + cache, user layer)
+data/visa/uscis/
+data/visa/cache/
+!data/visa/sample/
+config/visa.yml
+
 # User config and customization (never auto-updated)
 config/profile.yml
 portals.yml

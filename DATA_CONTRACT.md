@@ -20,6 +20,8 @@ These files contain your personal data, customizations, and work product. Update
 | `reports/*` | Your evaluation reports |
 | `output/*` | Your generated PDFs |
 | `jds/*` | Your saved job descriptions |
+| `config/visa.yml` | Your visa status and sponsorship preferences |
+| `data/visa/` | Downloaded USCIS CSVs and lookup cache |
 
 ## System Layer (safe to auto-update)
 
@@ -54,6 +56,9 @@ These files contain system logic, scripts, templates, and instructions that impr
 | `docs/*` | Documentation |
 | `VERSION` | Current version number |
 | `DATA_CONTRACT.md` | This file |
+| `config/visa.example.yml` | Visa config template |
+| `config/employer-aliases.yml` | Brand-to-legal-entity employer mapping |
+| `data/visa/sample/*` | Bundled H-1B sample data for testing |
 
 ## The Rule
 
