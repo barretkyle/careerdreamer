@@ -36,3 +36,11 @@ node_modules/
 .claude/memory/
 career-dashboard
 package-lock.json
+
+# GSD (local planning only)
+.planning/
+career-ops-f1-visa-milestones.md
+
+# F-1 visa module data
+config/network.yml
+data/results/
