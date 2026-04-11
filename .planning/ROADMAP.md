@@ -63,10 +63,10 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 03-01-PLAN.md -- Sponsorship keyword config + JD classification script (sponsorship-detect.mjs)
-- [ ] 03-02-PLAN.md -- H-1B employer history lookup script (h1b-lookup.mjs)
-- [ ] 03-03-PLAN.md -- Composite visa-friendliness score calculator (visa-score.mjs)
-- [ ] 03-04-PLAN.md -- Mode integration: Block G in oferta/batch/scan + _shared.md visa dimension
+- [x] 03-01-PLAN.md -- Sponsorship keyword config + JD classification script (sponsorship-detect.mjs)
+- [x] 03-02-PLAN.md -- H-1B employer history lookup script (h1b-lookup.mjs)
+- [x] 03-03-PLAN.md -- Composite visa-friendliness score calculator (visa-score.mjs)
+- [x] 03-04-PLAN.md -- Mode integration: Block G in oferta/batch/scan + _shared.md visa dimension
 
 ### Phase 4: OPT Timeline + Cap Season
 **Goal**: F-1 users can track their OPT status and receive timing-aware recommendations so they never miss a deadline or waste time on companies that cannot hire them in time
