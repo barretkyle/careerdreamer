@@ -52,7 +52,8 @@ function loadKeywords(filePath) {
     if (trimmed === '' || trimmed.startsWith('#')) continue;
 
     // Category key: word followed by colon at start of line (no leading whitespace)
-    const keyMatch = line.match(/^(\w+):$/);
+    // Note: handle CRLF line endings by trimming \r from line before matching
+    const keyMatch = line.replace(/\r$/, '').match(/^(\w+):$/);
     if (keyMatch) {
       currentKey = keyMatch[1];
       result[currentKey] = [];
