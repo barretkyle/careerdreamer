@@ -9,6 +9,19 @@ Clasificar la oferta en uno de los 6 arquetipos (ver `_shared.md`). Si es híbri
 - Cómo reescribir el summary en bloque E
 - Qué historias STAR preparar en bloque F
 
+## Pre-evaluacion: Visa Filter (solo si config/visa.yml existe)
+
+Si `config/visa.yml` existe Y `sponsorship_mode` es `hard_filter`:
+1. Ejecutar `node sponsorship-detect.mjs --file <jd-file> --json` sobre el texto del JD
+2. Si el resultado es `WONT_SPONSOR`:
+   - NO continuar con la evaluacion A-F
+   - Registrar en tracker con status `SKIP` y nota: "Auto-skipped: WONT_SPONSOR (hard_filter)"
+   - Informar al usuario: "This JD was auto-skipped because it contains anti-sponsorship signals: {lista de keywords detectados}"
+   - TERMINAR aqui
+3. Si el resultado es `WILL_SPONSOR` o `UNKNOWN`: continuar normalmente con Bloque A
+
+---
+
 ## Bloque A — Resumen del Rol
 
 Tabla con:
@@ -85,6 +98,52 @@ Incluir también:
 - 1 case study recomendado (cuál de sus proyectos presentar y cómo)
 - Preguntas red-flag y cómo responderlas (ej: "¿por qué vendiste tu empresa?", "¿tienes equipo de reports?")
 
+## G) Visa Sponsorship Analysis (solo si config/visa.yml existe)
+
+Si `config/visa.yml` NO existe, omitir este bloque completamente.
+
+Si existe, analizar sponsorship de la empresa:
+
+1. **Deteccion de senales en JD:**
+   - Ejecutar `node sponsorship-detect.mjs --file <jd-file> --json` para buscar keywords positivos (visa sponsorship available, will sponsor, etc.) y negativos (will not sponsor, security clearance, etc.)
+   - Clasificar como: `WILL_SPONSOR` / `WONT_SPONSOR` / `UNKNOWN`
+   - Si UNKNOWN despues de keywords: usar contexto del JD para inferir (AI fallback -- per D-01)
+
+2. **Historial H-1B del empleador:**
+   - Ejecutar `node h1b-lookup.mjs <company> --json` para buscar empresa en datos USCIS locales (usa aliases de config/employer-aliases.yml)
+   - Si encontrado: reportar peticiones, tasa de aprobacion, tendencia
+   - Si no encontrado: indicar "No H-1B filing history found"
+
+3. **Score de visa-friendliness (1-5):**
+   - Ejecutar `node visa-score.mjs --json` con stdin JSON: `{ jdClassification, h1bSummary, jdText, h1bFound }`
+   - Score compuesto: JD signals 30%, H-1B history 30%, E-Verify 20% (neutral por ahora), Company size 10%, STEM job 10% (neutral por ahora)
+   - Componentes no disponibles (E-Verify, STEM) default a 3/5 neutral
+
+4. **Aplicar penalidad (si aplica):**
+   - `score_penalty` mode: aplicar penalidad al score global (-0.7 para WONT_SPONSOR, -0.3 para UNKNOWN)
+   - `info_only` mode: mostrar datos sin impacto en score
+   - `hard_filter` mode: ya filtrado en pre-evaluacion, no llega aqui si WONT_SPONSOR
+
+**Formato del bloque en el report:**
+
+```
+## G) Visa Sponsorship Analysis
+
+| Factor | Value | Score |
+|--------|-------|-------|
+| JD Sponsorship Signal | {WILL_SPONSOR / WONT_SPONSOR / UNKNOWN} | {1-5}/5 |
+| H-1B Filing History | {X petitions, Y% approval, trend} | {1-5}/5 |
+| E-Verify Status | Pending (Phase 5) | 3/5 |
+| Company Size Signal | {inferred from JD} | {1-5}/5 |
+| STEM Job Match | Pending (Phase 5) | 3/5 |
+| **Visa-Friendliness** | **Composite** | **{X.X}/5** |
+
+**Details:**
+- **Sponsorship signals:** {list of matched keywords or "none detected -- AI assessment: {brief}"}
+- **H-1B history ({employer name}):** {X} petitions over {N} years, {Y}% approval rate, {trend} trend
+- **Assessment:** {1-2 sentence summary of visa risk for this specific role at this company}
+```
+
 ---
 
 ## Post-evaluación
@@ -129,7 +188,10 @@ Guardar evaluación completa en `reports/{###}-{company-slug}-{YYYY-MM-DD}.md`.
 ## F) Plan de Entrevistas
 (contenido completo del bloque F)
 
-## G) Draft Application Answers
+## G) Visa Sponsorship Analysis (if config/visa.yml exists)
+(visa-friendliness analysis -- see Block G section below)
+
+## H) Draft Application Answers
 (solo si score >= 4.5 — borradores de respuestas para el formulario de aplicación)
 
 ---
