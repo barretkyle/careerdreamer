@@ -87,8 +87,6 @@ const USER_PATHS = [
   'reports/',
   'output/',
   'jds/',
-  'config/visa.yml',
-  'data/visa/',
 ];
 
 function localVersion() {
@@ -116,15 +114,10 @@ function gitStatusEntries() {
 
   return status.split('\n')
     .filter(Boolean)
-    .map(line => {
-      const code = line.slice(0, 2);
-      let path = line.slice(3);
-      // Handle renamed files: "R  old -> new"
-      if (code.startsWith('R') && path.includes(' -> ')) {
-        path = path.split(' -> ').pop();
-      }
-      return { code, path };
-    });
+    .map(line => ({
+      code: line.slice(0, 2),
+      path: line.slice(3),
+    }));
 }
 
 function revertPaths(paths) {

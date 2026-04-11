@@ -252,6 +252,21 @@ if (fileExists('sponsorship-detect.mjs')) {
   warn('sponsorship-detect.mjs not found (Phase 3)');
 }
 
+// ── 11. H-1B EMPLOYER LOOKUP ────────────────────────────────────
+
+console.log('\n11. H-1B employer lookup');
+
+if (fileExists('h1b-lookup.mjs')) {
+  const testResult = run('node h1b-lookup.mjs --test');
+  if (testResult !== null) {
+    pass('h1b-lookup.mjs --test passed');
+  } else {
+    fail('h1b-lookup.mjs --test failed');
+  }
+} else {
+  warn('h1b-lookup.mjs not found (Phase 3)');
+}
+
 // ── SUMMARY ─────────────────────────────────────────────────────
 
 console.log('\n' + '='.repeat(50));
