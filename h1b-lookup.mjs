@@ -225,10 +225,19 @@ async function searchCSVFiles(legalName, csvDir) {
       crlfDelay: Infinity
     });
 
+    const EXPECTED_HEADERS = ['fiscal year', 'employer', 'initial approval', 'initial denial', 'continuing approval', 'continuing denial'];
     let isHeader = true;
+    let headerValid = false;
     for await (const line of rl) {
       if (isHeader) {
         isHeader = false;
+        const headers = parseCSVLine(line).map(h => h.toLowerCase().trim());
+        const matches = EXPECTED_HEADERS.every(eh => headers.some(h => h.includes(eh)));
+        if (!matches) {
+          console.warn(`⚠️  Skipping ${file}: header schema mismatch (expected USCIS H-1B format)`);
+          break;
+        }
+        headerValid = true;
         continue;
       }
 
