@@ -149,53 +149,6 @@ function checkAutoDir(name) {
   }
 }
 
-function checkVisaData() {
-  // Only run if visa features are active (config/visa.yml exists)
-  if (!existsSync(join(projectRoot, 'config', 'visa.yml'))) {
-    return null; // skip silently -- visa features not active
-  }
-
-  const checks = [];
-
-  // Check USCIS data exists
-  const uscisDir = join(projectRoot, 'data', 'visa', 'uscis');
-  if (existsSync(uscisDir) && readdirSync(uscisDir).filter(f => f.endsWith('.csv')).length > 0) {
-    checks.push({ pass: true, label: 'USCIS H-1B data present' });
-  } else {
-    checks.push({
-      pass: false,
-      label: 'No USCIS H-1B data found',
-      fix: 'Run: node download-uscis.mjs',
-    });
-  }
-
-  // Check cache dir writable
-  const cacheDir = join(projectRoot, 'data', 'visa', 'cache');
-  try {
-    mkdirSync(cacheDir, { recursive: true });
-    checks.push({ pass: true, label: 'Visa cache directory writable' });
-  } catch {
-    checks.push({
-      pass: false,
-      label: 'Visa cache directory not writable',
-      fix: 'Check permissions on ' + cacheDir,
-    });
-  }
-
-  // Check employer aliases exist
-  if (existsSync(join(projectRoot, 'config', 'employer-aliases.yml'))) {
-    checks.push({ pass: true, label: 'Employer aliases map found' });
-  } else {
-    checks.push({
-      pass: false,
-      label: 'config/employer-aliases.yml not found',
-      fix: 'This file ships with career-ops. Run: node update-system.mjs apply',
-    });
-  }
-
-  return checks;
-}
-
 async function main() {
   console.log('\ncareer-ops doctor');
   console.log('================\n');
@@ -224,25 +177,6 @@ async function main() {
       const fixes = Array.isArray(result.fix) ? result.fix : [result.fix];
       for (const hint of fixes) {
         console.log(`  ${dim('→ ' + hint)}`);
-      }
-    }
-  }
-
-  // Optional visa health checks (only when config/visa.yml exists)
-  const visaChecks = checkVisaData();
-  if (visaChecks) {
-    console.log('');
-    console.log('Visa module:');
-    for (const result of visaChecks) {
-      if (result.pass) {
-        console.log(`${green('✓')} ${result.label}`);
-      } else {
-        failures++;
-        console.log(`${red('✗')} ${result.label}`);
-        const fixes = Array.isArray(result.fix) ? result.fix : [result.fix];
-        for (const hint of fixes) {
-          console.log(`  ${dim('→ ' + hint)}`);
-        }
       }
     }
   }
