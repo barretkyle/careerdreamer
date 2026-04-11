@@ -42,7 +42,7 @@ function cacheGet(key) {
   }
   if (!entry || !entry.key || !entry.source || !entry.expires || !('payload' in entry)) return null;
   if (new Date(entry.expires) < new Date()) {
-    unlinkSync(filepath);
+    try { unlinkSync(filepath); } catch { /* ignore */ }
     return null;
   }
   return entry.payload;
