@@ -77,12 +77,11 @@ Plans:
   2. System displays warnings at 60-day, 30-day, and 14-day remaining unemployment day thresholds
   3. Each evaluation shows current H-1B cap season phase and a timing recommendation (e.g., "Company typically takes 45 days to hire -- within your OPT window")
   4. Evaluations flag companies where estimated time-to-hire would exceed the user's OPT remaining time
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
-- [ ] 04-03: TBD
+- [ ] 04-01-PLAN.md -- Core OPT calculator script (opt-timeline.mjs) + visa config template (visa.example.yml)
+- [ ] 04-02-PLAN.md -- Mode integration (oferta/batch/scan OPT banners) + visa-status command + docs + tests
 
 ### Phase 5: Enrichment + Risk Assessment
 **Goal**: Visa scores incorporate E-Verify status, H-1B salary benchmarks, and company risk signals so users can make fully informed decisions about where to invest application effort
@@ -148,7 +147,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7
 | 1. Korean README | 0/1 | Not started | - |
 | 2. Data Foundation | 0/3 | Not started | - |
 | 3. Sponsorship Detection + Visa Scoring | 0/4 | Not started | - |
-| 4. OPT Timeline + Cap Season | 0/3 | Not started | - |
+| 4. OPT Timeline + Cap Season | 0/2 | Not started | - |
 | 5. Enrichment + Risk Assessment | 0/3 | Not started | - |
 | 6. Feedback, Outcomes + Network | 0/4 | Not started | - |
 | 7. Dashboard + Discovery | 0/4 | Not started | - |
