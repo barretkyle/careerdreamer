@@ -53,6 +53,7 @@ These files contain system logic, scripts, templates, and instructions that impr
 | `.claude/skills/*` | Skill definitions |
 | `docs/*` | Documentation |
 | `VERSION` | Current version number |
+| `config/sponsorship-keywords.yml` | Visa sponsorship signal keyword lists (positive, negative, government, authorization) |
 | `DATA_CONTRACT.md` | This file |
 
 ## The Rule

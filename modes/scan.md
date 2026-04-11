@@ -144,6 +144,18 @@ https://...	2026-02-10	Ashby — AI PM	SA AI	OldCo	skipped_dup
 https://...	2026-02-10	WebSearch — AI PM	PM AI	ClosedCo	skipped_expired
 ```
 
+## Sponsorship Indicator (solo si config/visa.yml existe)
+
+Si visa features estan activas (config/visa.yml existe), agregar columna de sponsorship al output de scan:
+- Para cada oferta encontrada, si el titulo o snippet del job posting contiene keywords de sponsorship (from `config/sponsorship-keywords.yml`):
+  - Positive keywords found (e.g., "visa sponsorship", "will sponsor"): mostrar `[SPONSOR]`
+  - Negative keywords found (e.g., "will not sponsor", "security clearance required"): mostrar `[NO-SPNS]`
+  - No keywords found: mostrar `[?]`
+- Esta columna es SOLO indicativa -- NO filtrar ofertas. Todas se muestran al usuario.
+- El usuario decide cuales evaluar.
+
+Nota: el scan solo tiene acceso al titulo y snippet, no al JD completo. La deteccion completa de sponsorship ocurre durante la evaluacion (oferta/batch mode) cuando se obtiene el JD completo.
+
 ## Resumen de salida
 
 ```
