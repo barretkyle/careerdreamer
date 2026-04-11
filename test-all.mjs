@@ -267,6 +267,21 @@ if (fileExists('h1b-lookup.mjs')) {
   warn('h1b-lookup.mjs not found (Phase 3)');
 }
 
+// ── 12. VISA SCORE CALCULATOR ─────────────────────────────────
+
+console.log('\n12. Visa score calculator');
+
+if (fileExists('visa-score.mjs')) {
+  const testResult = run('node visa-score.mjs --test');
+  if (testResult !== null) {
+    pass('visa-score.mjs --test passed');
+  } else {
+    fail('visa-score.mjs --test failed');
+  }
+} else {
+  warn('visa-score.mjs not found (Phase 3)');
+}
+
 // ── SUMMARY ─────────────────────────────────────────────────────
 
 console.log('\n' + '='.repeat(50));
