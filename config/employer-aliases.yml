@@ -89,5 +89,6 @@ barclays: "BARCLAYS SERVICES CORPORATION"
 deutsche bank: "DEUTSCHE BANK SECURITIES INC"
 
 # ─── Custom Aliases ──────────────────────────────────
-# Add your own mappings below. These survive system updates.
+# WARNING: This file is auto-updated. Custom mappings added here
+# will be overwritten. Add custom aliases to config/employer-aliases.local.yml instead.
 # your_company: "LEGAL ENTITY NAME FROM USCIS CSV"
