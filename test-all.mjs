@@ -237,6 +237,21 @@ if (fileExists('VERSION')) {
   fail('VERSION file missing');
 }
 
+// ── 10. SPONSORSHIP DETECTION ───────────────────────────────────
+
+console.log('\n10. Sponsorship detection');
+
+if (fileExists('sponsorship-detect.mjs')) {
+  const testResult = run('node sponsorship-detect.mjs --test');
+  if (testResult !== null) {
+    pass('sponsorship-detect.mjs --test passed');
+  } else {
+    fail('sponsorship-detect.mjs --test failed');
+  }
+} else {
+  warn('sponsorship-detect.mjs not found (Phase 3)');
+}
+
 // ── SUMMARY ─────────────────────────────────────────────────────
 
 console.log('\n' + '='.repeat(50));
