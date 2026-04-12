@@ -78,6 +78,8 @@ const CAP_PHASES = [
 
 // --- Minimal YAML Parser (matches visa-score.mjs pattern) ---
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function parseMinimalYaml(text) {
   const result = {};
   let currentSection = null;
@@ -97,8 +99,13 @@ function parseMinimalYaml(text) {
       const topMatch = trimmed.match(/^(\w[\w_-]*):\s*(.*)$/);
       if (topMatch) {
         const [, key, val] = topMatch;
+        if (UNSAFE_KEYS.has(key)) continue;
         if (val && val.trim() && !val.trim().startsWith('#')) {
-          result[key] = val.trim().replace(/^["']|["']$/g, '');
+          let trimVal = val.trim();
+          if ((trimVal.startsWith('"') && trimVal.endsWith('"')) || (trimVal.startsWith("'") && trimVal.endsWith("'"))) {
+            trimVal = trimVal.slice(1, -1);
+          }
+          result[key] = trimVal;
         } else {
           result[key] = {};
           currentSection = key;
@@ -113,6 +120,7 @@ function parseMinimalYaml(text) {
       const arrMatch = trimmed.match(/^(\w[\w_-]*):\s*\[([^\]]*)\]/);
       if (arrMatch) {
         const [, key, arrStr] = arrMatch;
+        if (UNSAFE_KEYS.has(key)) continue;
         const vals = arrStr.split(',').map(v => {
           const n = parseInt(v.trim(), 10);
           return isNaN(n) ? v.trim() : n;
@@ -127,12 +135,17 @@ function parseMinimalYaml(text) {
       const kvMatch = trimmed.match(/^(\w[\w_-]*):\s*(.+)$/);
       if (kvMatch) {
         const [, key, rawVal] = kvMatch;
+        if (UNSAFE_KEYS.has(key)) continue;
         let val = rawVal.trim();
-        // Strip inline comments
-        const commentIdx = val.indexOf(' #');
-        if (commentIdx > 0) val = val.substring(0, commentIdx).trim();
-        // Strip quotes
-        val = val.replace(/^["']|["']$/g, '');
+        // Strip inline comments only on unquoted values
+        if (!val.startsWith('"') && !val.startsWith("'")) {
+          const commentIdx = val.indexOf(' #');
+          if (commentIdx > 0) val = val.substring(0, commentIdx).trim();
+        }
+        // Strip matched quotes
+        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+          val = val.slice(1, -1);
+        }
         // Parse numbers
         if (/^-?\d+(\.\d+)?$/.test(val)) {
           val = parseFloat(val);
@@ -274,6 +287,8 @@ function calculateExpiration(startDateStr, type, endDateOverride) {
     : new Date(startDateStr);
 
   const months = OPT_DURATIONS[type] || OPT_DURATIONS.regular;
+
+  if (months <= 0) return new Date(start); // No duration, return start unchanged
 
   // Add months carefully to avoid end-of-month overflow
   const result = new Date(start);
