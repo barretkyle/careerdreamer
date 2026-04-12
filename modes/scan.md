@@ -144,6 +144,16 @@ https://...	2026-02-10	Ashby — AI PM	SA AI	OldCo	skipped_dup
 https://...	2026-02-10	WebSearch — AI PM	PM AI	ClosedCo	skipped_expired
 ```
 
+## OPT Timeline Notice (si config/visa.yml tiene seccion opt:)
+
+Al inicio del scan output, si `config/visa.yml` tiene seccion `opt:` configurada, ejecutar `node opt-timeline.mjs` (sin args, human-readable) y mostrar un one-line summary:
+
+> OPT: {remainingDays}d remaining | Unemployment: {used}/{limit}d | Cap: {phase}
+
+Si unemployment.severity o OPT expiration severity es 'warning' o 'urgent', highlight the line con prefijo `WARNING:` o `URGENT:`.
+
+Si `opt:` no esta configurada, omitir silenciosamente.
+
 ## Sponsorship Indicator (solo si config/visa.yml existe)
 
 Si visa features estan activas (config/visa.yml existe), agregar columna de sponsorship al output de scan:
