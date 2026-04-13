@@ -1,4 +1,29 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Career-Ops -- AI Job Search Pipeline
+
+## Common Commands
+
+All scripts are standalone `.mjs` files run via Node (≥18). Shortcuts live in `package.json`:
+
+| Task | Command |
+|------|---------|
+| Verify setup (Node, Playwright, cv.md, profile, portals, fonts) | `npm run doctor` |
+| Pipeline integrity check (statuses, URLs, report links) | `npm run verify` |
+| Normalize non-canonical statuses in tracker | `npm run normalize` |
+| Remove duplicate tracker rows | `npm run dedup` |
+| Merge batch evaluations from `batch/tracker-additions/` into `data/applications.md` | `npm run merge` |
+| Generate ATS PDF from `cv.md` via Playwright | `npm run pdf` |
+| Check CV ↔ `config/profile.yml` sync | `npm run sync-check` |
+| Test job URL liveness | `npm run liveness` |
+| Check for system updates (JSON) / apply / rollback | `npm run update:check` / `npm run update` / `npm run rollback` |
+| Full test suite | `node test-all.mjs` |
+| Install Playwright Chromium (first-time setup) | `npx playwright install chromium` |
+| Pattern analysis (rejection signals, JSON output) | `node analyze-patterns.mjs` |
+
+There is no lint, build, or compile step — scripts are executed directly. There is no `npm test` alias; run `node test-all.mjs` directly.
 
 ## Origin
 
@@ -338,3 +363,301 @@ Write one TSV file per evaluation to `batch/tracker-additions/{num}-{company-slu
 - No markdown bold (`**`) in status field
 - No dates in status field (use the date column)
 - No extra text (use the notes column)
+
+<!-- GSD:project-start source:PROJECT.md -->
+## Project
+
+**Career-Ops F-1 Visa Module**
+
+An extension to career-ops (AI job search automation pipeline) that adds F-1 international student features: visa sponsorship detection, H-1B sponsor history lookup, OPT timeline tracking, outcome analytics, and proactive company discovery. Transforms career-ops from "find good companies" into "predict and maximize hiring probability" for F-1 OPT/STEM OPT holders.
+
+**Core Value:** F-1 students can instantly know whether a company will realistically sponsor their visa — combining JD signals, actual H-1B filing history, E-Verify status, and OPT timing — so they never waste time on dead-end applications.
+
+### Constraints
+
+- **Tech stack**: Must use existing Node.js + Playwright + Markdown/YAML stack — no new runtimes
+- **Data contract**: User-layer files (cv.md, profile.yml, _profile.md) must never be auto-modified by system updates
+- **Batch compatibility**: All new scoring/filtering must work in headless `claude -p` batch mode (no Playwright in batch — use WebFetch fallback)
+- **Offline-first**: USCIS CSV data must work offline; web lookups cached 30 days
+- **Existing modes**: New features extend existing modes (oferta, scan, deep) rather than replacing them
+<!-- GSD:project-end -->
+
+<!-- GSD:stack-start source:codebase/STACK.md -->
+## Technology Stack
+
+## Languages
+- JavaScript (Node.js ES modules) - All automation scripts and utilities
+- HTML/CSS - CV templates and PDF generation styling
+- YAML - Configuration files (profile, portals, batch inputs)
+- Markdown - Data storage (CV, tracker, reports, modes)
+- Bash - Batch orchestration and shell integration
+- Go - Dashboard TUI (planned, see `dashboard/`)
+## Runtime
+- Node.js >= 18 (required, checked via `doctor.mjs`)
+- Chromium/Playwright (headless browser engine)
+- npm 10+ (inferred from lockfileVersion 3)
+- Lockfile: `package-lock.json` (present, v3 format)
+## Frameworks & Core Libraries
+- `playwright` v1.59.1 (main dependency)
+- `playwright-core` v1.59.1
+- Used for: PDF generation via Chromium, job link liveness checks, offer verification, portal scraping
+- Node.js built-in modules only: `fs`, `path`, `child_process`, `url`
+- No external build tool (direct mjs execution)
+## Key Dependencies
+- `playwright` v1.59.1 - Headless browser for PDF generation + web scraping. MUST be present for any PDF or verification operations.
+- `fsevents` v2.3.2 - macOS file watching (optional, only on Darwin)
+- Canva MCP (optional visual CV generation, requires Canva design ID in `config/profile.yml`)
+## Configuration
+- Node modules at `node_modules/` (must run `npm install` first)
+- Playwright chromium binary must be installed: `npx playwright install chromium`
+- System paths initialized from project root via `fileURLToPath(import.meta.url)`
+- No build step required (direct ES module execution)
+- Scripts run as: `node script-name.mjs [args]`
+- npm scripts defined in `package.json` for convenience (`npm run pdf`, `npm run merge`, etc.)
+- `config/profile.yml` - User identity, targets, compensation (user layer, never auto-updated)
+- `config/profile.example.yml` - Template for initial setup
+- `portals.yml` - Company list for portal scanning (user layer)
+- `templates/portals.example.yml` - Pre-configured 45+ companies template
+- `.env` files - NOT used (configuration via YAML, secrets managed externally)
+## System Scripts
+- `generate-pdf.mjs` - Converts HTML to ATS-compatible PDF via Playwright (supports A4/letter formats)
+- `merge-tracker.mjs` - Merges batch evaluations into `data/applications.md` with dedup + status validation
+- `verify-pipeline.mjs` - Integrity checks (status canonicalization, report validation)
+- `dedup-tracker.mjs` - Removes duplicate entries from applications tracker
+- `normalize-statuses.mjs` - Normalizes non-canonical status values
+- `cv-sync-check.mjs` - Validates CV + profile synchronization
+- `check-liveness.mjs` - Tests job URL availability using Playwright (no API tokens)
+- `analyze-patterns.mjs` - Pattern detector for rejection analysis (JSON output)
+- `update-system.mjs` - Safe auto-updater (system layer only, never touches user data)
+- `doctor.mjs` - Setup validator (Node version, Playwright, cv.md, profile.yml, portals.yml, fonts/)
+- `test-all.mjs` - Comprehensive test suite
+## Platform Requirements
+- Node.js 18+ (enforced via `checkNodeVersion()` in `doctor.mjs`)
+- npm with lockfile support
+- Chromium binary (installed via `npx playwright install chromium`)
+- 50MB+ disk space for Chromium
+- Fonts directory with WOFF2 files: `fonts/space-grotesk-*.woff2`, `fonts/dm-sans-*.woff2`
+- Same Node.js + Playwright requirements
+- Bash shell (for `batch-runner.sh`)
+- stdin/stdout for Claude piped input (when used with `claude -p`)
+- PDF output directory writeable (`output/` is gitignored)
+- Claude Code (via `.claude/skills/career-ops/SKILL.md`)
+- OpenCode CLI support (slash command wrappers)
+- Codex CLI (planned)
+- Claude API (for evaluation reasoning, not hardcoded tokens)
+## Optional Integrations
+- Requires Canva design duplication workflow
+- Design ID from URL: `https://www.canva.com/design/DAxxxxxxx/...`
+- Stored in `config/profile.yml` under `candidate.canva_resume_design_id`
+- See `modes/pdf.md` for workflow
+- Used for portal scanning (read-only)
+- JSON endpoint: `boards-api.greenhouse.io/v1/boards/{slug}/jobs`
+- No authentication required (public API)
+- See `modes/scan.md` Level 2
+- WebSearch (Claude native) - Compensation research, company culture, LinkedIn contacts
+- WebFetch (Claude native) - Fallback for static JD extraction
+- Playwright-based scraping - Direct HTML parsing (no API wrapper)
+<!-- GSD:stack-end -->
+
+<!-- GSD:conventions-start source:CONVENTIONS.md -->
+## Conventions
+
+## Naming Patterns
+- Kebab-case with `.mjs` extension: `generate-pdf.mjs`, `verify-pipeline.mjs`, `check-liveness.mjs`
+- Descriptive action verbs: `merge-tracker.mjs`, `dedup-tracker.mjs`, `normalize-statuses.mjs`
+- Config files in YAML: `profile.yml`, `portals.yml`, states files
+- camelCase for function names: `checkNodeVersion()`, `parseTracker()`, `classifyOutcome()`
+- Action verbs at start: `normalize*()`, `parse*()`, `check*()`, `verify*()`, `extract*()`
+- Helper functions prefixed with action: `normalizeCompany()`, `normalizeStatus()`, `parseAppLine()`
+- camelCase for local variables: `entries`, `enriched`, `dryRun`, `minThreshold`
+- SCREAMING_SNAKE_CASE for constants: `CAREER_OPS`, `APPS_FILE`, `CANONICAL_STATES`, `STATUS_RANK`, `MIN_THRESHOLD`
+- Descriptive names reflecting content: `applications.md`, `applications`, `tracker`, `enriched`
+- Lowercase object literals: `{ num, date, company, role, score, status, pdf, report, notes }`
+- Map variable names end with "Map": `companyRoleMap`, `archetypeMap`, `remoteMap`, `blockerCounts`
+- Array names plural: `entries`, `projects`, `checks`, `urls`, `leakPatterns`
+## Code Style
+- No linter configured (ESLint/Prettier not installed)
+- Manual enforcement: 2-space indentation throughout
+- Comments use `//` for single lines and `/** */` for JSDoc blocks
+- String interpolation via template literals: `` `${variable}` ``
+- Not enforced by tooling
+- No `.eslintrc` or `.prettierrc` files
+- Code quality maintained through PR review (see `test-all.mjs` for validation rules)
+## Import Organization
+- None used — each `.mjs` script is standalone
+- Uses `fileURLToPath()` + `dirname()` to find project root from `import.meta.url`
+- Pattern: `const __dirname = dirname(fileURLToPath(import.meta.url))`
+#!/usr/bin/env node
+## Error Handling
+- Try-catch blocks for async operations and Playwright navigation
+- Early returns for validation failures
+- Graceful degradation: missing files log warning, script continues
+- Process exit codes: `0` for success, `1` for failure
+- Bilingual support (English + Spanish) via aliases map in `verify-pipeline.mjs`, `merge-tracker.mjs`, etc.
+- Aliases for common status variations: `'evaluada'` → `'Evaluated'`, `'aplicado'` → `'Applied'`
+- Invalid statuses default to `'Evaluated'` with warning log
+## Logging
+- `console.log()` for output and progress
+- `console.warn()` for non-fatal issues: `⚠️  Non-canonical status...`
+- `console.error()` for fatal errors: `❌ ...` or `Fatal: ...`
+- Emoji status indicators: `✅`, `❌`, `⚠️`, `🧪`, `📊`, `🟢`, `🟡`, `🔴`
+- Formatted tables using `padEnd()` and `padStart()` for alignment
+- Dividers: `'='.repeat(50)` and `'-'.repeat(40)` for visual structure
+## Comments
+- Every `.mjs` file starts with JSDoc header block explaining purpose and usage
+- Complex regex patterns get inline comments explaining what they match
+- Business logic justifying unusual patterns (e.g., "Aplicado > Rechazado because active application > terminal state")
+- Function boundaries with `// ---` separator lines in longer scripts
+- Used for file-level documentation only
+- Format: `/** purpose... */` at top of file
+- No per-function JSDoc (functions are simple and self-documenting)
+## Function Design
+- Helper functions: 5-20 lines (normalize, parse, classify utilities)
+- Main functions: 30-100 lines (includes setup, loops, output)
+- Longer scripts split into logical sections with `// --- SECTION NAME ---` dividers
+- Minimal parameters: functions take 1-2 args, use closure for context
+- Pass objects for multiple related values: `{ num, date, company, role, score, status }`
+- Command-line parsing via `process.argv` at module level
+- Early return pattern for validation failures
+- Consistent object shapes: `{ pass: true, label: '...' }` or `{ result: 'active', reason: '...' }`
+- Maps and arrays for aggregated results
+## Module Design
+- No exports — each `.mjs` file is executable script with `#!/usr/bin/env node`
+- Main logic in `async function main()` or direct `const result = analyze()`
+- Run via: `node script.mjs` with CLI args parsed from `process.argv`
+- Each script is self-contained (no require/import of other scripts)
+- Duplicated helper functions across scripts (e.g., `normalizeStatus()`, `parseAppLine()`)
+- Intentional duplication over shared modules to keep scripts portable
+<!-- GSD:conventions-end -->
+
+<!-- GSD:architecture-start source:ARCHITECTURE.md -->
+## Architecture
+
+## Pattern Overview
+- Mode-driven command dispatch system (15+ distinct evaluation/automation modes)
+- Prompt-based orchestration stored in markdown files (`modes/`)
+- Data-driven evaluation with file-based state management (YAML, TSV, Markdown)
+- Strict user-system layer separation to protect personalization across updates
+- Plug-and-play agent execution model (Claude Conductor + worker agents via `claude -p`)
+## Layers
+- Purpose: Define all AI behavior and evaluation logic for each mode
+- Location: `modes/*.md` (15+ mode files) + `modes/_shared.md` (global rules), `modes/_profile.md` (user-specific overrides)
+- Contains: Instructions, templates, scoring logic, archetype detection, form answer generation
+- Depends on: None (self-contained instructions)
+- Used by: All evaluation and automation agents
+- Purpose: Store candidate identity, targets, CV, tracker state, and work artifacts
+- Location: `cv.md`, `config/profile.yml`, `modes/_profile.md`, `portals.yml`, `article-digest.md`, `data/applications.md`, `data/pipeline.md`, `data/scan-history.tsv`, `reports/`, `output/`, `interview-prep/`
+- Contains: CV markdown, profile YAML, application tracker, reports, PDFs, interview stories
+- Depends on: Prompt layer for evaluation/generation instructions
+- Used by: All agents during evaluation; marked immutable by update system
+- Purpose: Provide CLI tools for file management, tracker merging, verification, PDF generation
+- Location: `generate-pdf.mjs`, `merge-tracker.mjs`, `verify-pipeline.mjs`, `dedup-tracker.mjs`, `normalize-statuses.mjs`, `cv-sync-check.mjs`, `update-system.mjs`, `analyze-patterns.mjs`, `check-liveness.mjs`
+- Contains: Node.js scripts with Playwright browser automation for PDF rendering
+- Depends on: `package.json` (Playwright), `cv.md`, `config/profile.yml`
+- Used by: CLI commands, agent workflows
+- Purpose: Handle parallel evaluation of multiple offers with job queue and state tracking
+- Location: `batch/batch-prompt.md` (worker template), `batch/batch-runner.sh` (orchestrator script)
+- Contains: Batch execution logic, input/state TSVs, worker prompt template, logs
+- Depends on: Modes, utilities, user data
+- Used by: Batch evaluation workflows (`claude -p` workers)
+- Purpose: Provide TUI (text user interface) for application tracking and analytics
+- Location: `dashboard/internal/` (Go backend with data, model, theme, UI modules)
+- Contains: Go source for data loading, UI rendering, screen navigation
+- Depends on: User data layer (reads `applications.md`, `portals.yml`)
+- Used by: Interactive terminal dashboard (compile and run separately)
+- Purpose: Store base HTML template and canonical system state
+- Location: `cv-template.html` (HTML/CSS for PDF rendering), `states.yml` (canonical application statuses)
+- Contains: Reusable templates, style definitions, canonical enums
+- Depends on: None (static)
+- Used by: PDF generation, validation scripts
+- Purpose: Define skill metadata and command routing for Claude Code and OpenCode
+- Location: `.claude/skills/career-ops/SKILL.md` (skill metadata), `.opencode/commands/` (OpenCode command definitions)
+- Contains: Mode routing, command mappings, argument hints
+- Depends on: Modes
+- Used by: Claude Code and OpenCode platforms to expose commands
+## Data Flow
+## Key Abstractions
+- Purpose: Encapsulate a complete evaluation or automation task
+- Examples: `oferta` (full evaluation), `pdf` (PDF generation), `scan` (portal scanning), `batch` (parallel evaluation)
+- Pattern: Each mode is a markdown file (`modes/{name}.md`) containing ordered steps + templates + rules. Agent reads the mode, follows instructions, produces output.
+- Purpose: All behavior is data-driven via markdown prompts, not hardcoded
+- Examples: `modes/_shared.md` defines scoring rules, `modes/_profile.md` defines user's archetypes
+- Pattern: Agent loads prompt file → interprets instructions → implements behavior. Easy to customize without code changes.
+- Purpose: Single source of truth for all evaluated offers (application status, score, links to report + PDF)
+- Implementation: Markdown table (`data/applications.md`) + TSV staging files (`batch/tracker-additions/`)
+- Pattern: Evaluations write to TSV → merge script appends to applications.md → application becomes persistent
+- Purpose: Archive of a single offer evaluation with all analysis
+- Format: Markdown file named `{###}-{company-slug}-{YYYY-MM-DD}.md` (sequential numbering, company slug, date)
+- Sections: Role summary, CV match, compensation, interview prep, personalization plan
+- Pattern: Report is immutable once written; referenced by tracker; searchable by company name
+- Purpose: Define where to search for offers (careers pages, APIs, search queries)
+- Implementation: YAML file `portals.yml` with company list + search queries + API endpoints
+- Pattern: Scan mode reads portals.yml → discovers offers → deduplicates + filters → feeds to pipeline
+- Purpose: Process multiple offers in parallel without blocking main agent
+- Implementation: TSV state file (`batch-state.tsv`) + worker queue + `claude -p` subprocess spawning
+- Pattern: Conductor spawn workers → worker evaluates in isolation → writes outputs → parent merges results
+## Entry Points
+- Location: `.claude/skills/career-ops/SKILL.md` (mode router)
+- Triggers: User pastes JD text or URL to `/career-ops` or `/career-ops-evaluate`
+- Responsibilities: Detect input type → dispatch to `auto-pipeline` mode → evaluate + generate PDF + update tracker
+- Location: Same router
+- Triggers: User specifies explicit mode (e.g., `/career-ops oferta`, `/career-ops scan`, `/career-ops batch`)
+- Responsibilities: Load specified mode file → execute instructions in sequence
+- Location: `.mjs` scripts in root (e.g., `generate-pdf.mjs`, `merge-tracker.mjs`)
+- Triggers: `node {script}.mjs [args]` via bash or scheduled jobs
+- Responsibilities: Utility functions (PDF render, tracker merge, validation, dedup)
+- Location: `.claude/skills/career-ops/SKILL.md` (Claude Code / OpenCode platform)
+- Triggers: Platform loads skill definition to expose commands
+- Responsibilities: Define command routing, argument hints, skill description
+## Error Handling
+- **JD Extraction Failure:** Try Playwright (SPA rendering) → fallback to WebFetch (static HTML) → fallback to WebSearch (Google cache) → request manual paste
+- **Tracker Merge Conflict:** If duplicate detected (company + role + score match), log warning but don't overwrite; user can manually dedup with `dedup-tracker.mjs`
+- **PDF Generation Failure:** Log error + report to user; evaluation report still created, PDF marked as ❌ in tracker
+- **Batch Worker Timeout:** Mark job failed in `batch-state.tsv`, allow retry (max 2-3 retries per job)
+- **File I/O Errors:** Create backups before write (merge-tracker creates .bak), don't truncate until validated
+## Cross-Cutting Concerns
+- Modes include inline logging (what's happening, why)
+- Batch workers write per-job logs to `batch/logs/{report_num}-{id}.log`
+- Verification scripts (`verify-pipeline.mjs`) produce structured output (✅/❌/⚠️ with message)
+- Tracker validation: canonical statuses (from `templates/states.yml`), score format X.X/5, report links exist
+- CV sync: `cv-sync-check.mjs` checks CV matches profile.yml metadata
+- Pipeline integrity: `verify-pipeline.mjs` runs at start of batch to catch issues early
+- Scan: Compare new URLs against `scan-history.tsv` + `pipeline.md` + `applications.md`
+- Merge: Compare company name (normalized) + role (fuzzy match) + report number to detect duplicates
+- Manual dedup: `dedup-tracker.mjs` removes exact duplicate rows
+- No credentials hardcoded; optional env vars for API tokens (Greenhouse API keys)
+- `.env*` files .gitignored; never read by scripts (only user environment)
+- Profile YAML stores user identity + targets, not secrets
+- Default modes in `modes/` (English)
+- German modes in `modes/de/` (with DACH-specific compensation logic)
+- French modes in `modes/fr/` (with France-specific legal/comp logic)
+- User can set `language.modes_dir` in `config/profile.yml` to switch
+<!-- GSD:architecture-end -->
+
+<!-- GSD:skills-start source:skills/ -->
+## Project Skills
+
+| Skill | Description | Path |
+|-------|-------------|------|
+| career-ops | AI job search command center -- evaluate offers, generate CVs, scan portals, track applications | `.claude/skills/career-ops/SKILL.md` |
+<!-- GSD:skills-end -->
+
+<!-- GSD:workflow-start source:GSD defaults -->
+## GSD Workflow Enforcement
+
+Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.
+
+Use these entry points:
+- `/gsd-quick` for small fixes, doc updates, and ad-hoc tasks
+- `/gsd-debug` for investigation and bug fixing
+- `/gsd-execute-phase` for planned phase work
+
+Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
+<!-- GSD:workflow-end -->
+
+<!-- GSD:profile-start -->
+## Developer Profile
+
+> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
+> This section is managed by `generate-claude-profile` -- do not edit manually.
+<!-- GSD:profile-end -->

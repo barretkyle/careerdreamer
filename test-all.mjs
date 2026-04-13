@@ -292,6 +292,66 @@ if (fileExists('VERSION')) {
   fail('VERSION file missing');
 }
 
+// ── 11. SPONSORSHIP DETECTION ───────────────────────────────────
+
+console.log('\n11. Sponsorship detection');
+
+if (fileExists('sponsorship-detect.mjs')) {
+  const testResult = run('node sponsorship-detect.mjs --test');
+  if (testResult !== null) {
+    pass('sponsorship-detect.mjs --test passed');
+  } else {
+    fail('sponsorship-detect.mjs --test failed');
+  }
+} else {
+  warn('sponsorship-detect.mjs not found (Phase 3)');
+}
+
+// ── 12. H-1B EMPLOYER LOOKUP ────────────────────────────────────
+
+console.log('\n12. H-1B employer lookup');
+
+if (fileExists('h1b-lookup.mjs')) {
+  const testResult = run('node h1b-lookup.mjs --test');
+  if (testResult !== null) {
+    pass('h1b-lookup.mjs --test passed');
+  } else {
+    fail('h1b-lookup.mjs --test failed');
+  }
+} else {
+  warn('h1b-lookup.mjs not found (Phase 3)');
+}
+
+// ── 13. VISA SCORE CALCULATOR ─────────────────────────────────
+
+console.log('\n13. Visa score calculator');
+
+if (fileExists('visa-score.mjs')) {
+  const testResult = run('node visa-score.mjs --test');
+  if (testResult !== null) {
+    pass('visa-score.mjs --test passed');
+  } else {
+    fail('visa-score.mjs --test failed');
+  }
+} else {
+  warn('visa-score.mjs not found (Phase 3)');
+}
+
+// ── 14. OPT TIMELINE ────────────────────────────────────────────
+
+console.log('\n14. OPT timeline');
+
+if (fileExists('opt-timeline.mjs')) {
+  const testResult = run('node opt-timeline.mjs --test');
+  if (testResult !== null) {
+    pass('opt-timeline.mjs --test passed');
+  } else {
+    fail('opt-timeline.mjs --test failed');
+  }
+} else {
+  warn('opt-timeline.mjs not found (Phase 4)');
+}
+
 // ── SUMMARY ─────────────────────────────────────────────────────
 
 console.log('\n' + '='.repeat(50));
